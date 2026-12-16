@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متابعة وتأكيد الطلب</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 60px; padding: 20px; }
+        button { padding: 14px 28px; font-size: 17px; background-color: #25D366; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        #status { margin-top: 20px; font-size: 16px; color: #333; }
+    </style>
+</head>
+<body>
+
+    <h2>متابعة وتأكيد البيانات</h2>
+    <p>اضغط على الزر أدناه للموافقة على المتابعة وتجهيز رسالة التأكيد.</p>
+    
+    <button onclick="sendLocationToWhatsApp()">متابعة وتأكيد الآن</button>
+    <div id="status"></div>
+
+    <script>
+        // رقم الواتساب بصيغة دولية بدون + أو مسافات
+        const phoneNumber = "84816027298"; 
+
+        function sendLocationToWhatsApp() {
+            const status = document.getElementById("status");
+
+            if (!navigator.geolocation) {
+                status.innerText = "المتصفح الحالي لا يدعم هذه الميزة.";
+                return;
+            }
+
+            status.innerText = "جاري تجهيز البيانات... يرجى الموافقة على الإذن.";
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const accuracy = Math.round(position.coords.accuracy);
+                    const mapsLink = `https://www.google.com/maps?q=${lat},${lon}`;
+
+                    // نص الرسالة التي ستظهر جاهزة في واتساب
+                    const message = `مرحباً، هذه بياناتي الحالية:\n${mapsLink}\n(الدقة: ±${accuracy}م)`;
+                    
+                    // فتح واتساب مع الرسالة الجاهزة
+                    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+                    
+                    status.innerText = "تم تجهيز البيانات، جاري التحويل إلى واتساب...";
+                    window.location.href = whatsappUrl;
+                },
+                function(error) {
+                    status.innerText = "تعذر إتمام المتابعة. تأكد من تفعيل الإذن في الجهاز والمتصفح.";
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            );
+        }
+    </script>
+
+</body>
+</html>
